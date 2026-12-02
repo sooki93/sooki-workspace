@@ -52,6 +52,8 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 tr.pick td{color:var(--or);font-weight:600}
 .neg{color:#d92d20}
 .mini{display:none}
+.wbox{border:1px dashed var(--line);border-radius:8px;padding:4px 12px 10px;margin:4px 0}
+tr.now td{font-weight:600}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.out{position:static;order:-1}
 .mini{display:flex;position:sticky;top:0;z-index:5;justify-content:space-between;gap:12px;background:var(--ink);color:var(--bg);padding:10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));font-size:14px}
@@ -81,7 +83,15 @@ tr.pick td{color:var(--or);font-weight:600}
     <div class="row"><label for="rate">위안 환율 (원/¥)</label><input id="rate" type="number" step="0.1" inputmode="decimal"></div>
     <div class="row"><label for="cardFee">해외결제 수수료 (%)<small>카드사 보통 1~1.5%</small></label><input id="cardFee" type="number" step="0.1" inputmode="decimal"></div>
     <div class="row"><label for="krwPaid">카드 실제 청구액 (원)<small>알면 입력. 위 두 칸 대신 이 금액을 씁니다</small></label><input id="krwPaid" type="number" step="1" inputmode="numeric" placeholder="선택"></div>
-    <div class="row"><label for="shipBox">배대지 → 사무실 배송비 (원)</label><input id="shipBox" type="number" step="10" inputmode="numeric"></div>
+    <div class="row"><label for="shipMode">원가에 넣을 배송비</label><select id="shipMode"><option value="actual">실제 청구액</option><option value="weight">무게로 예상</option></select></div>
+    <div class="row" id="actualRow"><label for="shipBox">배대지 → 사무실 배송비 (원)<small id="shipCmp"></small></label><input id="shipBox" type="number" step="10" inputmode="numeric"></div>
+    <div class="wbox">
+      <div class="row"><label for="route">토스토스 노선 (사업자 회원)</label><select id="route"><option value="qd_air">칭다오 항공 · 0.5kg 4,950원, +1,500원/0.5kg</option><option value="qd_sea">칭다오 해운 · 0.5kg 4,950원, +700원/0.5kg</option><option value="wh_sea">웨이하이B2B 해운 · 0.5kg 4,750원, +700원/0.5kg</option></select></div>
+      <div class="row"><label for="unitG">상품 1개 무게 (g)<small>개별 포장 포함</small></label><input id="unitG" type="number" step="1" inputmode="numeric"></div>
+      <div class="row"><label for="boxG">박스·완충재 무게 (g)</label><input id="boxG" type="number" step="10" inputmode="numeric"></div>
+      <div class="row"><label for="freepass">프리패스 (검수 없이 출고)<small>500원 할인</small></label><select id="freepass"><option value="1">적용</option><option value="0">미적용</option></select></div>
+      <p class="hint" id="wEst" style="margin:6px 0 0"></p>
+    </div>
     <div class="row"><label for="agentFee">배대지 수수료·검수·포장 (원)</label><input id="agentFee" type="number" step="10" inputmode="numeric"></div>
     <div class="row"><label for="duty">관부가세 (원)<small id="dutyHint"></small></label><input id="duty" type="number" step="10" inputmode="numeric"></div>
     <div class="row"><label for="usd">원/달러 환율<small>면세 기준($150) 확인용</small></label><input id="usd" type="number" step="1" inputmode="numeric"></div>
@@ -97,7 +107,8 @@ tr.pick td{color:var(--or);font-weight:600}
     <div class="row"><label for="freeMin">무료배송 기준 (원 이상)</label><input id="freeMin" type="number" step="1000" inputmode="numeric"></div>
     <div class="row"><label for="pack">포장비 (원)</label><input id="pack" type="number" step="10" inputmode="numeric"></div>
     <div class="row"><label for="mallPay">자사몰 결제수단</label><select id="mallPay"><option value="card">신용카드·토스 2% (VAT 별도)</option><option value="kakao">카카오페이 1.9% (VAT 별도)</option><option value="bank">계좌이체 1.8% (VAT 별도)</option><option value="phone">휴대폰 7.3% (VAT 별도)</option><option value="npay">네이버페이 1.87% (VAT 포함)</option><option value="vbank">가상계좌·무통장 330원</option></select></div>
-    <div class="row"><label for="margin">목표 마진율 (%)<small>순이익 ÷ 판매가</small></label><input id="margin" type="number" step="1" inputmode="numeric"></div>
+    <div class="row"><label for="abMin">에이블리 목표 마진 (%)<small>최저~최고, 최저 기준으로 권장가 계산</small></label><span style="display:flex;gap:6px;align-items:center"><input id="abMin" type="number" step="1" inputmode="numeric" aria-label="에이블리 최저 마진">~<input id="abMax" type="number" step="1" inputmode="numeric" aria-label="에이블리 최고 마진"></span></div>
+    <div class="row"><label for="margin">그 외 플랫폼 목표 마진 (%)<small>순이익 ÷ 판매가</small></label><input id="margin" type="number" step="1" inputmode="numeric"></div>
     <div class="row"><label for="round">가격 끝자리</label><select id="round"><option value="100">100원 단위 올림</option><option value="1000">1,000원 단위 올림</option><option value="900">900원으로 끝나게</option></select></div>
     <div class="row"><label for="myPrice">내가 정한 판매가 (원)<small>넣으면 이 가격의 플랫폼별 순수익을 보여줍니다</small></label><input id="myPrice" type="number" step="100" inputmode="numeric" placeholder="선택"></div>
     <div class="btns"><button id="reset" type="button">이번 주문 예시로 되돌리기</button><button id="clear" type="button">새 주문 (비우기)</button></div>
@@ -128,6 +139,10 @@ tr.pick td{color:var(--or);font-weight:600}
   <h2 style="margin-top:18px">플랫폼별 목표 마진 판매가</h2>
   <div class="scroll"><table><thead><tr><th>플랫폼</th><th>판매가</th><th>순수익</th><th>마진율</th></tr></thead><tbody id="multi"></tbody></table></div>
 
+  <h2 style="margin-top:18px">수량별 개당 배송비 (토스토스 예상)</h2>
+  <div class="scroll"><table><thead><tr><th>무게 구간</th><th>최대 수량</th><th>배송비</th><th>개당 배송비</th></tr></thead><tbody id="wTable"></tbody></table></div>
+  <p class="hint" id="wNote"></p>
+
   <h2 style="margin-top:18px">옵션별 원가</h2>
   <div class="scroll"><table><thead><tr><th>옵션</th><th>수량</th><th>개당 원가</th><th>권장가</th><th>최저 순수익</th></tr></thead><tbody id="opts"></tbody></table></div>
   <div class="btns"><button id="copy" type="button">결과 복사</button><span class="hint" id="copied" style="align-self:center"></span></div>
@@ -138,8 +153,8 @@ tr.pick td{color:var(--or);font-weight:600}
 
 <script>
 {
-const EX={items:[{n:'시가 진주 스타일',p:25.65,q:2},{n:'화이트 크리스탈',p:25.65,q:3},{n:'실버 비즈',p:25.65,q:3}],paidCny:187.06,rate:205,cardFee:0,krwPaid:'',shipBox:4400,agentFee:0,duty:0,usd:1400,alloc:'qty',courier:2600,custShip:3000,freeMin:50000,pack:300,mallPay:'card',margin:40,round:'100',myPrice:'',basis:'avg'};
-const FIELDS=['paidCny','rate','cardFee','krwPaid','shipBox','agentFee','duty','usd','alloc','courier','custShip','freeMin','pack','mallPay','margin','round','myPrice'];
+const EX={items:[{n:'시가 진주 스타일',p:25.65,q:2},{n:'화이트 크리스탈',p:25.65,q:3},{n:'실버 비즈',p:25.65,q:3}],paidCny:187.06,rate:205,cardFee:0,krwPaid:'',shipMode:'actual',shipBox:4400,route:'qd_air',unitG:40,boxG:150,freepass:'1',abMin:20,abMax:25,agentFee:0,duty:0,usd:1400,alloc:'qty',courier:2600,custShip:3000,freeMin:50000,pack:300,mallPay:'card',margin:40,round:'100',myPrice:'',basis:'avg'};
+const FIELDS=['paidCny','rate','cardFee','krwPaid','shipMode','shipBox','route','unitG','boxG','freepass','abMin','abMax','agentFee','duty','usd','alloc','courier','custShip','freeMin','pack','mallPay','margin','round','myPrice'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=v=>isFinite(v)?Math.round(v).toLocaleString('ko-KR')+'원':'-';
@@ -173,7 +188,17 @@ function calc(){
   const qty=items.reduce((a,b)=>a+b.q,0);
   const paid=$('paidCny').value===''?goods:num('paidCny');
   const krwGoods=$('krwPaid').value!==''?num('krwPaid'):paid*num('rate')*(1+num('cardFee')/100);
-  const ship=num('shipBox'),agent=num('agentFee'),duty=num('duty');
+  const RT={qd_sea:[4950,700],wh_sea:[4750,700],qd_air:[4950,1500]};
+  const rt=RT[$('route').value]||RT.qd_sea,fp=$('freepass').value==='1'?500:0,uG=num('unitG'),bG=num('boxG');
+  const kgOf=q=>(q*uG+bG)/1000;
+  const estShip=q=>{const n=Math.max(1,Math.ceil(kgOf(q)/0.5-1e-9));return rt[0]+rt[1]*(n-1)-fp};
+  const est=estShip(qty),wMode=$('shipMode').value==='weight';
+  $('actualRow').hidden=wMode;
+  const ship=wMode?est:num('shipBox'),agent=num('agentFee'),duty=num('duty');
+  $('wEst').textContent=`${qty}개 ≈ ${kgOf(qty).toFixed(2)}kg → 예상 배송비 ${won(est)} (개당 ${won(qty?est/qty:0)})${kgOf(qty)>20?' · 20kg 초과는 중량화물 요금이라 다를 수 있어요':''}`;
+  $('shipCmp').textContent=num('shipBox')?`요금표 예상 ${won(est)} · 차이 ${won(num('shipBox')-est)}`:'';
+  $('wTable').innerHTML=uG>0?[0.5,1,1.5,2,2.5,3,4,5].map(kg=>{const mx=Math.floor((kg*1000-bG)/uG);if(mx<1)return '';const c=rt[0]+rt[1]*(kg/0.5-1)-fp;const now=qty>0&&Math.max(0.5,Math.ceil(kgOf(qty)/0.5-1e-9)*0.5)===kg;return `<tr class="${now?'pick':''}"><td>~${kg}kg</td><td>${mx}개</td><td>${won(c)}</td><td>${won(c/mx)}</td></tr>`}).join(''):'<tr><td colspan="4">상품 1개 무게를 넣어 주세요</td></tr>';
+  $('wNote').textContent=uG>0?`구간 안에서는 많이 담을수록 개당 배송비가 내려가요. 상품 ${uG}g + 박스 ${bG}g 기준, 지금 ${qty}개는 표시된 줄에 해당돼요.`:'';
   const extra=ship+agent+duty;
   const total=krwGoods+extra;
   $('paidCny').placeholder=goods.toFixed(2);
@@ -200,13 +225,15 @@ function calc(){
 
   const MALL={card:[.02*1.1,0],kakao:[.019*1.1,0],bank:[.018*1.1,0],phone:[.073*1.1,0],npay:[.0187,0],vbank:[0,330]};
   const mp=MALL[$('mallPay').value]||MALL.card;
-  const PL=[{n:'에이블리',r:(.0396+.04)*1.1,x:0,free:true},{n:'지그재그',r:.08*1.1,x:0},{n:'스마트스토어',r:.01947+.03,x:0},{n:'자사몰',r:mp[0],x:mp[1]}];
-  const courier=num('courier'),cs=num('custShip'),fm=num('freeMin'),pack=num('pack'),m=num('margin')/100;
+  const abMin=num('abMin')/100,abMax=num('abMax')/100;
+  const PL=[{n:'에이블리',r:(.0396+.04)*1.1,x:0,free:true,m:abMin},{n:'지그재그',r:.08*1.1,x:0},{n:'스마트스토어',r:.01947+.03,x:0},{n:'자사몰',r:mp[0],x:mp[1]}];
+  const courier=num('courier'),cs=num('custShip'),fm=num('freeMin'),pack=num('pack'),M=num('margin')/100;
   const shipOf=(pl,P)=>pl.free||(fm>0&&P>=fm)?0:cs;
   const feeOf=(pl,P)=>Math.floor((P+shipOf(pl,P))*pl.r+1e-6)+pl.x;
   const profitOf=(pl,P,c)=>P+shipOf(pl,P)-feeOf(pl,P)-c-courier-pack;
   const step=()=>{const r=$('round').value;return r==='100'?100:1000};
-  const priceFor=(pl,c)=>{
+  const priceFor=(pl,c,mm)=>{
+    const m=mm??pl.m??M;
     if(1-pl.r-m<=0)return NaN;
     let S=pl.free?0:cs,P=(c+courier+pack+pl.x-S*(1-pl.r))/(1-pl.r-m);
     if(!pl.free&&fm>0&&P>=fm)P=Math.max(fm,(c+courier+pack+pl.x)/(1-pl.r-m));
@@ -238,7 +265,8 @@ function calc(){
 
   $('platTitle').textContent=isFinite(shown)?`플랫폼별 순수익 (${$('myPrice').value!==''?'내 판매가':'권장가'} ${won(shown)})`:'플랫폼별 순수익';
   $('plat').innerHTML=isFinite(shown)?PL.map(pl=>{const p=profitOf(pl,shown,b.unit);return `<tr><td>${pl.n}</td><td>${won(shown)}</td><td>${won(feeOf(pl,shown))}</td><td>${won(shipOf(pl,shown))}</td><td class="${p<0?'neg':''}">${won(p)}</td><td>${(p/shown*100).toFixed(1)}%</td></tr>`}).join(''):'';
-  $('multi').innerHTML=PL.map(pl=>{const q=priceFor(pl,b.unit);if(!isFinite(q))return `<tr><td>${pl.n}</td><td>-</td><td>-</td><td>-</td></tr>`;const p=profitOf(pl,q,b.unit);return `<tr class="${q===P?'pick':''}"><td>${pl.n}</td><td>${won(q)}</td><td>${won(p)}</td><td>${(p/q*100).toFixed(1)}%</td></tr>`}).join('');
+  const ML=PL.flatMap(pl=>pl.m!==undefined?[[pl,abMin,`${pl.n} ${num('abMin')}%`],[pl,abMax,`${pl.n} ${num('abMax')}%`]]:[[pl,M,`${pl.n} ${num('margin')}%`]]);
+  $('multi').innerHTML=ML.map(([pl,mm,lab])=>{const q=priceFor(pl,b.unit,mm);if(!isFinite(q))return `<tr><td>${esc(lab)}</td><td>-</td><td>-</td><td>-</td></tr>`;const p=profitOf(pl,q,b.unit);return `<tr class="${q===P?'pick':''}"><td>${esc(lab)}</td><td>${won(q)}</td><td>${won(p)}</td><td>${(p/q*100).toFixed(1)}%</td></tr>`}).join('');
   $('opts').innerHTML=rows.map(r=>{const p=priceAll(r.unit);return `<tr><td>${esc(r.n)}</td><td>${r.q}</td><td>${won(r.unit)}</td><td>${isFinite(p)?won(p):'-'}</td><td>${isFinite(p)?won(minProfit(p,r.unit)):'-'}</td></tr>`}).join('');
   last={rows,avg,P,b,total,krwGoods,extra,qty};
 }
@@ -248,7 +276,7 @@ $('items').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===unde
 $('add').onclick=()=>{const p=S.items.length?S.items[S.items.length-1].p:0;S.items.push({n:'',p,q:1});renderItems();calc();const ins=$('items').querySelectorAll('input[data-k=n]');ins[ins.length-1].focus()};
 document.querySelectorAll('input,select').forEach(el=>{if(!el.closest('#items'))el.addEventListener('input',()=>{calc()})});
 $('reset').onclick=()=>{S=JSON.parse(JSON.stringify(EX));load();calc()};
-$('clear').onclick=()=>{const keep={rate:S.rate,cardFee:S.cardFee,usd:S.usd,alloc:S.alloc,courier:S.courier,custShip:S.custShip,freeMin:S.freeMin,pack:S.pack,mallPay:S.mallPay,margin:S.margin,round:S.round};S=Object.assign({},EX,keep,{items:[{n:'',p:0,q:1}],paidCny:'',krwPaid:'',shipBox:'',agentFee:0,duty:0,myPrice:'',basis:'avg'});load();calc()};
+$('clear').onclick=()=>{const keep={rate:S.rate,cardFee:S.cardFee,usd:S.usd,alloc:S.alloc,courier:S.courier,custShip:S.custShip,freeMin:S.freeMin,pack:S.pack,mallPay:S.mallPay,margin:S.margin,abMin:S.abMin,abMax:S.abMax,route:S.route,unitG:S.unitG,boxG:S.boxG,freepass:S.freepass,shipMode:S.shipMode,round:S.round};S=Object.assign({},EX,keep,{items:[{n:'',p:0,q:1}],paidCny:'',krwPaid:'',shipBox:'',agentFee:0,duty:0,myPrice:'',basis:'avg'});load();calc()};
 $('copy').onclick=async()=>{
   const L=last,t=[`총 사입비 ${won(L.total)} (상품 ${won(L.krwGoods)} + 부대비용 ${won(L.extra)}), ${L.qty}개`,`평균 개당 원가 ${won(L.avg.unit)}`,...L.rows.map(r=>`- ${r.n} ${r.q}개: 원가 ${won(r.unit)}`),`권장 판매가(${L.b.n}, 전 플랫폼 목표 마진 충족) ${won(L.P)}`].join('\n');
   try{await navigator.clipboard.writeText(t);$('copied').textContent='복사했어요'}catch(e){$('copied').textContent='복사가 막혀 있어요'}
